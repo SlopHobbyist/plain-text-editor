@@ -40,7 +40,8 @@
   <div class="page">
     <div class="sheet-text mirror" id="mirror" aria-hidden="true"></div>
     <textarea class="sheet-text text" id="text" aria-label="Text" aria-describedby="tab-help"
-              placeholder="Start typing, or drop a file here to open it." autocomplete="off"></textarea>
+              placeholder="Start typing, or drop file to open." autocomplete="off"></textarea>
+    <div class="gutter" id="gutter" aria-hidden="true"></div>
     <p class="visually-hidden" id="tab-help">Tab types a tab. To leave the text, press Escape and then Tab.</p>
   </div>
 
@@ -98,8 +99,10 @@
             <button class="menu-item" type="button" role="menuitem" id="save-as"><svg class="icon icon-sm" aria-hidden="true"></svg>Save as<span class="menu-item-shortcut" data-shortcut="shift+S"></span></button>
             <hr class="menu-divider">
             <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" id="read-only"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Read only</button>
+            <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="numbers"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Line numbers</button>
             <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="wrap"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Wrap lines</button>
-            <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="mono"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Fixed-width font</button>
+            <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="wide"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Full width</button>
+            <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="mono"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Monospaced font</button>
             <button class="menu-item" type="button" role="menuitemcheckbox" aria-checked="false" data-setting="spelling"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>Check spelling</button>
             <hr class="menu-divider">
             <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-eol="lf"><svg class="icon icon-sm" aria-hidden="true"><use href="#icon-check"/></svg>LF line endings</button>

@@ -1,5 +1,5 @@
 /* Layout for the editor, and the few parts the Wavefront kit has no component
-   for: the page of text, the find row and the control bar. Every color, size
+   for: the page of text, its line numbers, the find row and the control bar. Every color, size
    and radius comes from the kit's tokens. The frame is the other viewers'. */
 
 /* --- Frame ---------------------------------------------------------------- */
@@ -11,31 +11,49 @@ html { padding: 0; overflow: hidden; }
 /* --- Text ------------------------------------------------------------------ */
 .page { position: relative; flex: 1 1 0; min-height: 0; }
 
-/* The textarea, and a copy of its text behind it that the matches are marked
-   on and that is printed. Whatever moves a letter has to be in this rule, or
-   the two come apart. */
-.sheet-text {
+/* The line numbers are set in the font of the text, so that ch and em are the
+   same lengths in both. */
+.sheet-text, .gutter {
   --column: 60em;
+  --gutter: 0px;
+  /* From the edge of the page to the text. Wrapped, the text is a column in the
+     middle, as wide as reads well. */
+  --side: max(var(--space-5), var(--gutter), (100% - var(--column)) / 2);
+  font: var(--weight-regular) var(--type-body-size)/1.6 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+.is-prose :is(.sheet-text, .gutter) { --column: 46em; font-family: var(--font-sans); font-size: var(--type-heading-3-size); }
+.is-wide :is(.sheet-text, .gutter) { --column: 100%; }
+.has-numbers :is(.sheet-text, .gutter) { --gutter: calc(var(--digits, 2) * 1ch + var(--space-4) + var(--space-4)); }
+
+/* The textarea, and a copy of its text behind it that the matches and carets
+   are drawn on, that the line numbers are measured on and that is printed.
+   Whatever moves a letter has to be in this rule or the one above, or the two
+   come apart. */
+.sheet-text {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   margin: 0;
-  /* Wrapped, the text is a column in the middle, as wide as reads well.
-     !important, because the kit writes a gutter for its scrollbar into the
+  /* !important, because the kit writes a gutter for its scrollbar into the
      textarea's own style. The padding has room for the bar as it is. */
-  padding: var(--space-5) max(var(--space-5), (100% - var(--column)) / 2) !important;
+  padding: var(--space-5) max(var(--space-5), (100% - var(--column)) / 2) var(--space-5) var(--side) !important;
   border: 0;
-  font: var(--weight-regular) var(--type-body-size)/1.6 var(--font-mono);
-  font-variant-ligatures: none;
-  letter-spacing: 0;
   text-align: start;
   tab-size: 4;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
-.is-prose .sheet-text { --column: 46em; font-family: var(--font-sans); font-size: var(--type-heading-3-size); }
-.is-unwrapped .sheet-text { white-space: pre; padding-inline: var(--space-5) !important; }
+/* Unwrapped, the text scrolls sideways too, and has to stop short of the line
+   numbers instead of going under them. */
+.is-unwrapped .sheet-text {
+  left: var(--gutter);
+  width: calc(100% - var(--gutter));
+  padding-inline: max(0px, var(--space-5) - var(--gutter)) var(--space-5) !important;
+  white-space: pre;
+}
 
 .text {
   display: block;
@@ -52,11 +70,37 @@ html { padding: 0; overflow: hidden; }
 
 .mirror { overflow: hidden; color: transparent; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .mark { position: absolute; background: rgba(var(--rgb-primary), .3); }
-.mark.is-current { background: var(--accent-70); }   /* as ::selection */
+.mark.is-current, .chosen { background: var(--accent-70); }   /* as ::selection */
+
+/* With more than one caret they are all drawn on the copy, the textarea's own
+   included, or they would not blink together. */
+.is-multi .text { caret-color: transparent; }
+.chosen { position: absolute; min-width: .5ch; }   /* so an empty line shows */
+.caret { position: absolute; width: 1px; background: var(--color-primary); visibility: hidden; }
+.page:focus-within .caret { visibility: visible; animation: caret-blink 1s step-end infinite; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+.gutter {
+  display: none;
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--side) - var(--gutter));
+  width: var(--gutter);
+  overflow: hidden;
+  color: var(--color-on-surface-faint);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.has-numbers .gutter { display: block; }
+.is-unwrapped .gutter { left: 0; }
+.gutter > div { position: absolute; right: var(--space-4); }
 
 /* Safari on a phone zooms in on any field whose text is smaller than this. */
 @media (pointer: coarse) {
-  .sheet-text, .search > input, .input { font-size: 16px; }
+  .sheet-text, .gutter, .search > input, .input { font-size: 16px; }
 }
 
 /* --- Foot -------------------------------------------------------------------- */
@@ -130,6 +174,8 @@ html { padding: 0; overflow: hidden; }
   .foot { border-top: 1px solid CanvasText; }
   .mark { forced-color-adjust: none; background: transparent; outline: 1px solid Highlight; }
   .mark.is-current { outline-width: 3px; }
+  .chosen, .caret { forced-color-adjust: none; background: Highlight; }
+  .caret { background: CanvasText; }
 }
 
 /* --- Paper ------------------------------------------------------------------------- */
@@ -137,6 +183,6 @@ html { padding: 0; overflow: hidden; }
 @media print {
   html, body { height: auto; overflow: visible; background: none; }
   .app-body, .page { display: block; height: auto; }
-  .text, .mark, .foot, .drop-note, .toast-region, .scrollbar { display: none !important; }
-  .mirror, .is-unwrapped .mirror { position: static; height: auto; padding: 0 !important; overflow: visible; color: #000; white-space: pre-wrap; }
+  .text, .gutter, .mark, .chosen, .caret, .foot, .drop-note, .toast-region, .scrollbar { display: none !important; }
+  .mirror, .is-unwrapped .mirror { position: static; width: auto; height: auto; padding: 0 !important; overflow: visible; color: #000; white-space: pre-wrap; }
 }
