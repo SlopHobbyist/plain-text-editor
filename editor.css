@@ -1,0 +1,142 @@
+/* Layout for the editor, and the few parts the Wavefront kit has no component
+   for: the page of text, the find row and the control bar. Every color, size
+   and radius comes from the kit's tokens. The frame is the other viewers'. */
+
+/* --- Frame ---------------------------------------------------------------- */
+/* The text has the whole window and scrolls by itself, so the page never does
+   and the gutter the kit keeps free for its scrollbar goes. */
+html { padding: 0; overflow: hidden; }
+.app-body { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* --- Text ------------------------------------------------------------------ */
+.page { position: relative; flex: 1 1 0; min-height: 0; }
+
+/* The textarea, and a copy of its text behind it that the matches are marked
+   on and that is printed. Whatever moves a letter has to be in this rule, or
+   the two come apart. */
+.sheet-text {
+  --column: 60em;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  /* Wrapped, the text is a column in the middle, as wide as reads well.
+     !important, because the kit writes a gutter for its scrollbar into the
+     textarea's own style. The padding has room for the bar as it is. */
+  padding: var(--space-5) max(var(--space-5), (100% - var(--column)) / 2) !important;
+  border: 0;
+  font: var(--weight-regular) var(--type-body-size)/1.6 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  text-align: start;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.is-prose .sheet-text { --column: 46em; font-family: var(--font-sans); font-size: var(--type-heading-3-size); }
+.is-unwrapped .sheet-text { white-space: pre; padding-inline: var(--space-5) !important; }
+
+.text {
+  display: block;
+  resize: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+  color: var(--color-on-background);
+  caret-color: var(--color-primary);
+}
+/* The caret says where the focus is. A ring around the window would not. */
+.text:focus-visible { outline: none; }
+.text::placeholder { color: var(--color-on-surface-faint); opacity: 1; }
+
+.mirror { overflow: hidden; color: transparent; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.mark { position: absolute; background: rgba(var(--rgb-primary), .3); }
+.mark.is-current { background: var(--accent-70); }   /* as ::selection */
+
+/* Safari on a phone zooms in on any field whose text is smaller than this. */
+@media (pointer: coarse) {
+  .sheet-text, .search > input, .input { font-size: 16px; }
+}
+
+/* --- Foot -------------------------------------------------------------------- */
+/* One flat plane: the control bar, and the find row above it when it is open. */
+.foot {
+  container-type: inline-size;
+  flex: none;
+  position: relative;
+  z-index: var(--layer-raised);
+  background: var(--color-surface);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+}
+.bar-group { flex: none; display: flex; align-items: center; gap: var(--space-1); }
+.bar-title { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: var(--space-3); }
+.bar-title > h2 { min-width: 0; }
+#state { flex: none; }
+.bar-place { flex: none; font-variant-numeric: tabular-nums; }
+
+/* Lined up with the end of its button, so it stays on a narrow screen. */
+#more-menu { inset-inline: auto 0; transform-origin: bottom right; min-width: 220px; max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; }
+.menu-item[aria-checked="false"] > .icon { visibility: hidden; }
+.menu-facts { padding: var(--space-1) var(--space-3) var(--space-2); font-variant-numeric: tabular-nums; white-space: pre-line; }
+
+/* --- Find ---------------------------------------------------------------------- */
+.find { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-3) 0; }
+.find-part { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--space-1); }
+.find .search { flex: 1 1 0; min-width: 0; height: var(--size-control); padding-inline: var(--space-3); }
+.find .search > input { width: 0; }
+.find .button-text { flex: none; }
+#tally { flex: none; font-variant-numeric: tabular-nums; }
+#tally:empty { display: none; }
+#match-case { font-size: var(--type-body-2-size); }
+
+@container (max-width: 760px) {
+  .find { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1); }
+  .find-close { grid-area: 1 / 2; }
+  .find-part + .find-part { grid-column: 1 / -1; }
+}
+@container (max-width: 520px) {
+  .bar { gap: var(--space-2); padding-inline: var(--space-2); }
+  .find { padding-inline: var(--space-2); }
+  .bar-place { display: none; }
+}
+
+/* --- A file held over the window ------------------------------------------------- */
+.drop-note {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-scrim);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.is-dropping .drop-note { opacity: 1; }
+
+/* Messages go to the top: the bar has the foot. */
+.toast-region { inset-block: var(--space-2) auto; flex-direction: column; }
+
+@media (forced-colors: active) {
+  .foot { border-top: 1px solid CanvasText; }
+  .mark { forced-color-adjust: none; background: transparent; outline: 1px solid Highlight; }
+  .mark.is-current { outline-width: 3px; }
+}
+
+/* --- Paper ------------------------------------------------------------------------- */
+/* A textarea prints only the part in view, so the copy is printed instead. */
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  .app-body, .page { display: block; height: auto; }
+  .text, .mark, .foot, .drop-note, .toast-region, .scrollbar { display: none !important; }
+  .mirror, .is-unwrapped .mirror { position: static; height: auto; padding: 0 !important; overflow: visible; color: #000; white-space: pre-wrap; }
+}
